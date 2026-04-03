@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Office - Benjamim's AI Command Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-main: #0d0d14;
+  --bg-card: #12121c;
+  --bg-elevated: #1a1a2e;
+  --bg-hover: #222240;
+  --border: #2a2a45;
+  --border-glow: #3a3a6a;
+  --text-primary: #e8e8f0;
+  --text-secondary: #8888aa;
+  --text-muted: #555570;
+  --accent-blue: #4a9eff;
+  --accent-cyan: #00d4ff;
+  --accent-purple: #8b5cf6;
+  --accent-pink: #ec4899;
+  --accent-green: #10b981;
+  --accent-orange: #f59e0b;
+  --accent-red: #ef4444;
+  --glow-blue: rgba(74,158,255,0.15);
+  --glow-cyan: rgba(0,212,255,0.15);
+  --glow-purple: rgba(139,92,246,0.15);
+  --glow-green: rgba(16,185,129,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Animated background grid */
+.bg-grid {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  background-image:
+    linear-gradient(rgba(74,158,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74,158,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  z-index: 0;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse {
+  0%,100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.bg-orbs {
+  position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none;
+}
+.bg-orbs .orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.08;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.bg-orbs .orb:nth-child(1) { width:600px; height:600px; background:var(--accent-blue); top:-10%; left:-5%; animation-delay:0s; }
+.bg-orbs .orb:nth-child(2) { width:500px; height:500px; background:var(--accent-purple); top:40%; right:-10%; animation-delay:-7s; }
+.bg-orbs .orb:nth-child(3) { width:400px; height:400px; background:var(--accent-cyan); bottom:-5%; left:30%; animation-delay:-14s; }
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-30px) scale(1.1); }
+  66% { transform: translate(-20px,20px) scale(0.9); }
+}
+
+.container {
+  position: relative; z-index:1;
+  max-width: 1600px; margin: 0 auto; padding: 20px;
+}
+
+/* Header */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 30px;
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-purple), transparent);
+}
+.header-left { display:flex; align-items:center; gap:16px; }
+.logo {
+  width:52px; height:52px; border-radius:14px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; position:relative;
+  box-shadow: 0 0 30px rgba(74,158,255,0.3);
+}
+.logo-pulse {
+  position:absolute; inset:-4px; border-radius:18px;
+  border: 2px solid var(--accent-cyan);
+  animation: logoPulse 2s ease-in-out infinite;
+  opacity:0;
+}
+@keyframes logoPulse {
+  0% { transform:scale(1); opacity:0.6; }
+  100% { transform:scale(1.3); opacity:0; }
+}
+.header-title h1 {
+  font-size:22px; font-weight:800;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent-cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.header-title p { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.header-right { display:flex; align-items:center; gap:12px; }
+.header-stat {
+  padding:8px 16px; border-radius:10px;
+  background: var(--bg-deep); border:1px solid var(--border);
+  text-align:center; min-width:80px;
+}
+.header-stat .val { font-size:20px; font-weight:700; font-family:'JetBrains Mono'; }
+.header-stat .lbl { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+.ws-indicator {
+  width:10px; height:10px; border-radius:50%;
+  background: var(--accent-red);
+  box-shadow: 0 0 10px var(--accent-red);
+  transition: all 0.5s;
+}
+.ws-indicator.connected {
+  background: var(--accent-green);
+  box-shadow: 0 0 10px var(--accent-green);
+  animation: wsPulse 2s infinite;
+}
+@keyframes wsPulse {
+  0%,100% { box-shadow: 0 0 10px var(--accent-green); }
+  50% { box-shadow: 0 0 20px var(--accent-green), 0 0 40px rgba(16,185,129,0.3); }
+}
+
+/* Quick Actions Bar */
+.quick-bar {
+  display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;
+}
+.quick-btn {
+  padding:10px 20px; border-radius:12px;
+  background: var(--bg-card); border:1px solid var(--border);
+  color: var(--text-secondary); font-size:13px; font-weight:500;
+  cursor:pointer; transition: all 0.3s; display:flex; align-items:center; gap:8px;
+  font-family:'Inter',sans-serif;
+}
+.quick-btn:hover {
+  border-color: var(--accent-blue); color:var(--text-primary);
+  background: var(--bg-elevated); transform:translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+.quick-btn .icon { font-size:16px; }
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+}
+
+/* Agent Cards Grid */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.agent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+.agent-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: var(--agent-color, var(--accent-blue));
+  opacity: 0.6; transition: opacity 0.3s;
+}
+.agent-card:hover {
+  border-color: var(--agent-color, var(--accent-blue));
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 30px var(--agent-glow, var(--glow-blue));
+}
+.agent-card:hover::before { opacity:1; }
+.agent-card.working {
+  border-color: var(--agent-color, var(--accent-blue));
+  box-shadow: 0 0 20px var(--agent-glow, var(--glow-blue));
+}
+.agent-card.working::before { opacity:1; }
+
+.agent-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+.agent-avatar {
+  width:44px; height:44px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; position:relative;
+}
+.agent-avatar .ring {
+  position:absolute; inset:-3px; border-radius:15px;
+  border:2px solid var(--agent-color, var(--accent-blue));
+  opacity:0; animation: none;
+}
+.agent-card.working .agent-avatar .ring {
+  opacity:1; animation: avatarRing 1.5s ease-in-out infinite;
+}
+@keyframes avatarRing {
+  0%,100% { opacity:0.3; transform:scale(1); }
+  50% { opacity:0.8; transform:scale(1.1); }
+}
+
+.agent-info { flex:1; margin-left:12px; }
+.agent-name { font-size:16px; font-weight:700; text-transform:capitalize; }
+.agent-role { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+.agent-badge {
+  padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600;
+  text-transform:uppercase; letter-spacing:0.5px;
+}
+.agent-badge.idle { background:rgba(85,85,112,0.2); color:var(--text-muted); }
+.agent-badge.working { background:rgba(74,158,255,0.15); color:var(--accent-blue); animation: badgePulse 2s infinite; }
+.agent-badge.busy { background:rgba(245,158,11,0.15); color:var(--accent-orange); animation: badgePulse 1s infinite; }
+@keyframes badgePulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.6; }
+}
+
+.agent-activity {
+  background: var(--bg-deep); border-radius:10px; padding:12px;
+  margin-bottom:12px; min-height:60px;
+}
+.activity-label { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.activity-action {
+  font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px;
+}
+.activity-action .dot {
+  width:6px; height:6px; border-radius:50%;
+  background: var(--accent-green);
+}
+.agent-card.working .activity-action .dot { animation: dotBlink 1s infinite; }
+@keyframes dotBlink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+.activity-detail {
+  font-family:'JetBrains Mono'; font-size:11px; color:var(--text-muted);
+  margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  max-width:100%;
+}
+
+.agent-tool {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 8px; border-radius:6px; font-size:10px;
+  background: var(--bg-elevated); color:var(--text-secondary);
+  border:1px solid var(--border);
+}
+
+.agent-terminal {
+  display:none; margin-top:12px;
+  background: var(--bg-deep); border-radius:10px; padding:12px;
+  max-height:200px; overflow-y:auto;
+  border:1px solid var(--border);
+}
+.agent-card.expanded .agent-terminal { display:block; }
+.terminal-line {
+  font-family:'JetBrains Mono'; font-size:11px; color:var(--text-muted);
+  line-height:1.6; white-space:pre-wrap; word-break:break-all;
+}
+
+.agent-actions {
+  display:flex; gap:8px; margin-top:12px;
+}
+.agent-action-btn {
+  flex:1; padding:8px; border-radius:8px; border:1px solid var(--border);
+  background:var(--bg-elevated); color:var(--text-secondary);
+  font-size:12px; cursor:pointer; transition:all 0.2s;
+  font-family:'Inter',sans-serif; display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.agent-action-btn:hover {
+  border-color:var(--accent-blue); color:var(--text-primary);
+  background:var(--bg-hover);
+}
+
+/* Right Sidebar */
+.sidebar { display:flex; flex-direction:column; gap:16px; }
+
+/* Command Center */
+.command-center {
+  background: var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:20px;
+}
+.section-title {
+  font-size:14px; font-weight:700; margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.section-title .icon { font-size:16px; }
+.cmd-target {
+  display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;
+}
+.cmd-target-btn {
+  padding:6px 12px; border-radius:8px; font-size:12px;
+  background:var(--bg-deep); border:1px solid var(--border);
+  color:var(--text-muted); cursor:pointer; transition:all 0.2s;
+  font-family:'Inter',sans-serif; text-transform:capitalize;
+}
+.cmd-target-btn:hover, .cmd-target-btn.active {
+  border-color:var(--accent-blue); color:var(--accent-blue);
+  background:rgba(74,158,255,0.08);
+}
+.cmd-input-wrap {
+  position:relative; margin-bottom:10px;
+}
+.cmd-input {
+  width:100%; padding:12px 16px; border-radius:12px;
+  background:var(--bg-deep); border:1px solid var(--border);
+  color:var(--text-primary); font-family:'JetBrains Mono'; font-size:13px;
+  outline:none; transition:border-color 0.3s; resize:none;
+}
+.cmd-input:focus { border-color:var(--accent-blue); box-shadow:0 0 20px var(--glow-blue); }
+.cmd-input::placeholder { color:var(--text-muted); }
+.cmd-send {
+  width:100%; padding:10px; border-radius:10px; border:none;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  color:white; font-size:13px; font-weight:600; cursor:pointer;
+  transition:all 0.3s; font-family:'Inter',sans-serif;
+}
+.cmd-send:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(74,158,255,0.3); }
+.cmd-send:active { transform:translateY(0); }
+
+/* Preset Commands */
+.presets { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+.preset-btn {
+  padding:8px 12px; border-radius:8px; font-size:11px;
+  background:var(--bg-deep); border:1px solid var(--border);
+  color:var(--text-secondary); cursor:pointer; text-align:left;
+  transition:all 0.2s; font-family:'JetBrains Mono',monospace;
+}
+.preset-btn:hover {
+  border-color:var(--accent-purple); color:var(--text-primary);
+  background:var(--bg-elevated);
+}
+
+/* Activity Feed */
+.activity-feed {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:20px; flex:1; min-height:300px;
+  max-height:500px; display:flex; flex-direction:column;
+}
+.feed-scroll {
+  flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;
+  padding-right:4px;
+}
+.feed-scroll::-webkit-scrollbar { width:4px; }
+.feed-scroll::-webkit-scrollbar-track { background:transparent; }
+.feed-scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+.feed-item {
+  display:flex; gap:10px; padding:10px; border-radius:10px;
+  background:var(--bg-deep); animation: feedIn 0.3s ease-out;
+  border-left:3px solid var(--item-color, var(--border));
+}
+@keyframes feedIn {
+  from { opacity:0; transform:translateX(-10px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.feed-item .fi-icon {
+  width:32px; height:32px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--bg-elevated); font-size:14px; flex-shrink:0;
+}
+.feed-item .fi-content { flex:1; min-width:0; }
+.feed-item .fi-agent { font-size:12px; font-weight:600; text-transform:capitalize; }
+.feed-item .fi-text { font-size:11px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.feed-item .fi-time { font-size:10px; color:var(--text-muted); font-family:'JetBrains Mono'; flex-shrink:0; }
+
+/* System Stats */
+.sys-stats {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:20px;
+}
+.stats-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.stat-item {
+  padding:12px; border-radius:10px; background:var(--bg-deep);
+  border:1px solid var(--border);
+}
+.stat-item .si-val {
+  font-size:24px; font-weight:700; font-family:'JetBrains Mono';
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stat-item .si-lbl { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+
+/* Network Visualization */
+.network-panel {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:20px; margin-top:24px;
+}
+.network-canvas {
+  width:100%; height:280px; position:relative;
+}
+
+/* Modal */
+.modal-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7);
+  z-index:100; align-items:center; justify-content:center;
+  backdrop-filter:blur(8px);
+}
+.modal-overlay.active { display:flex; }
+.modal {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:20px; padding:30px; width:90%; max-width:600px;
+  max-height:80vh; overflow-y:auto; position:relative;
+}
+.modal-close {
+  position:absolute; top:15px; right:15px; width:32px; height:32px;
+  border-radius:8px; border:1px solid var(--border); background:var(--bg-deep);
+  color:var(--text-secondary); cursor:pointer; display:flex;
+  align-items:center; justify-content:center; font-size:16px;
+}
+.modal-close:hover { border-color:var(--accent-red); color:var(--accent-red); }
+.modal h2 { font-size:18px; margin-bottom:16px; }
+.modal-terminal {
+  background:var(--bg-deep); border-radius:12px; padding:16px;
+  font-family:'JetBrains Mono'; font-size:12px; color:var(--text-secondary);
+  max-height:400px; overflow-y:auto; line-height:1.8;
+}
+
+/* Toast notifications */
+.toast-container { position:fixed; top:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  padding:12px 20px; border-radius:12px; background:var(--bg-elevated);
+  border:1px solid var(--border); color:var(--text-primary);
+  font-size:13px; display:flex; align-items:center; gap:8px;
+  animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in 3.7s forwards;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(100px);} to{opacity:1;transform:translateX(0);} }
+@keyframes toastOut { from{opacity:1;} to{opacity:0;transform:translateY(-20px);} }
+
+/* Responsive */
+@media (max-width:1024px) {
+  .main-grid { grid-template-columns:1fr; }
+  .agents-grid { grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
+}
+@media (max-width:640px) {
+  .container { padding:12px; }
+  .header { padding:14px 18px; flex-wrap:wrap; gap:12px; }
+  .agents-grid { grid-template-columns:1fr; }
+  .quick-bar { overflow-x:auto; flex-wrap:nowrap; padding-bottom:8px; }
+}
+
+/* Scrollbar global */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:6px; }
+::-webkit-scrollbar-thumb:hover { background:var(--border-glow); }
+
+/* Particles */
+.particles { position:fixed; inset:0; z-index:0; pointer-events:none; }
+.particle {
+  position:absolute; width:2px; height:2px; background:var(--accent-cyan);
+  border-radius:50%; opacity:0;
+  animation: particleFade 4s ease-in-out infinite;
+}
+@keyframes particleFade {
+  0%,100% { opacity:0; transform:translateY(0); }
+  50% { opacity:0.6; transform:translateY(-30px); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs">
+  <div class="orb"></div><div class="orb"></div><div class="orb"></div>
+</div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span>&#9881;</span>
+        <div class="logo-pulse"></div>
+      </div>
+      <div class="header-title">
+        <h1>Virtual Office</h1>
+        <p>AI Command Center &mdash; Benjamim Macedo</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-stat">
+        <div class="val" id="activeCount">0</div>
+        <div class="lbl">Ativos</div>
+      </div>
+      <div class="header-stat">
+        <div class="val" id="taskCount">0</div>
+        <div class="lbl">Ferramentas</div>
+      </div>
+      <div class="header-stat">
+        <div class="val" id="uptime">00:00</div>
+        <div class="lbl">Uptime</div>
+      </div>
+      <div class="ws-indicator" id="wsIndicator" title="WebSocket"></div>
+    </div>
+  </header>
+
+  <!-- Quick Actions -->
+  <div class="quick-bar">
+    <button class="quick-btn" onclick="quickAction('all','status')"><span class="icon">&#128269;</span> Status Geral</button>
+    <button class="quick-btn" onclick="quickAction('nexus','scan')"><span class="icon">&#128225;</span> NEXUS Scan</button>
+    <button class="quick-btn" onclick="quickAction('intel','report')"><span class="icon">&#128200;</span> Intel Report</button>
+    <button class="quick-btn" onclick="quickAction('orchestrator','tasks')"><span class="icon">&#128203;</span> Listar Tarefas</button>
+    <button class="quick-btn" onclick="refreshAll()"><span class="icon">&#128260;</span> Atualizar Tudo</button>
+    <button class="quick-btn" onclick="toggleSound()"><span class="icon" id="soundIcon">&#128264;</span> Som</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-grid">
+    <!-- Left: Agent Cards -->
+    <div>
+      <div class="agents-grid" id="agentsGrid"></div>
+
+      <!-- Network Visualization -->
+      <div class="network-panel">
+        <div class="section-title"><span class="icon">&#128752;</span> Rede de Agentes — Comunicacao em Tempo Real</div>
+        <canvas class="network-canvas" id="networkCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Right: Sidebar -->
+    <div class="sidebar">
+      <!-- Command Center -->
+      <div class="command-center">
+        <div class="section-title"><span class="icon">&#9889;</span> Centro de Comando</div>
+        <div class="cmd-target" id="cmdTargets"></div>
+        <div class="cmd-input-wrap">
+          <textarea class="cmd-input" id="cmdInput" rows="3" placeholder="Digite um comando ou prompt para o agente..."></textarea>
+        </div>
+        <button class="cmd-send" id="cmdSend" onclick="sendCommand()">
+          Enviar Comando &#10148;
+        </button>
+        <div class="presets">
+          <button class="preset-btn" onclick="usePreset('Faca um scan completo do ecossistema Claude e salve em /root/MeuCerebro-Obsidian/')">&#128269; Scan completo do ecossistema</button>
+          <button class="preset-btn" onclick="usePreset('Liste todos os agentes ativos e seus status atuais')">&#128203; Listar agentes e status</button>
+          <button class="preset-btn" onclick="usePreset('Gere um relatorio de inteligencia sobre mudancas na API do Claude')">&#128200; Relatorio de API</button>
+          <button class="preset-btn" onclick="usePreset('Analise as tendencias do mercado de IA e gere insights')">&#128640; Tendencias de IA</button>
+          <button class="preset-btn" onclick="usePreset('/status')">&#128994; /status</button>
+        </div>
+      </div>
+
+      <!-- System Stats -->
+      <div class="sys-stats">
+        <div class="section-title"><span class="icon">&#128187;</span> Sistema</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="si-val" id="statSessions">0</div>
+            <div class="si-lbl">Sessoes</div>
+          </div>
+          <div class="stat-item">
+            <div class="si-val" id="statEvents">0</div>
+            <div class="si-lbl">Eventos</div>
+          </div>
+          <div class="stat-item">
+            <div class="si-val" id="statMsgs">0</div>
+            <div class="si-lbl">Comandos</div>
+          </div>
+          <div class="stat-item">
+            <div class="si-val" id="statWs">-</div>
+            <div class="si-lbl">Conexao</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="activity-feed">
+        <div class="section-title"><span class="icon">&#128240;</span> Feed de Atividade</div>
+        <div class="feed-scroll" id="feedScroll"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Agent Detail Modal -->
+<div class="modal-overlay" id="agentModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalContent"></div>
+    <div class="modal-terminal" id="modalTerminal"></div>
+    <div style="margin-top:16px;">
+      <textarea class="cmd-input" id="modalCmdInput" rows="2" placeholder="Enviar comando para este agente..." style="margin-bottom:8px;"></textarea>
+      <button class="cmd-send" onclick="sendModalCmd()">Enviar &#10148;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const AGENT_META = {
+  claude: {
+    icon: '\u2728', role: 'Assistente Principal',
+    color: '#4a9eff', gradient: 'linear-gradient(135deg,#1e3a5f,#2563eb)',
+    glow: 'rgba(74,158,255,0.15)'
+  },
+  orchestrator: {
+    icon: '\u2699\ufe0f', role: 'Orquestrador de Tarefas',
+    color: '#8b5cf6', gradient: 'linear-gradient(135deg,#3b1f6e,#7c3aed)',
+    glow: 'rgba(139,92,246,0.15)'
+  },
+  nexus: {
+    icon: '\ud83d\udd2e', role: 'Hub de Inteligencia',
+    color: '#00d4ff', gradient: 'linear-gradient(135deg,#0c3547,#0891b2)',
+    glow: 'rgba(0,212,255,0.15)'
+  },
+  intel: {
+    icon: '\ud83d\udcca', role: 'Monitoramento & Analytics',
+    color: '#10b981', gradient: 'linear-gradient(135deg,#064e3b,#059669)',
+    glow: 'rgba(16,185,129,0.15)'
+  },
+  meeting: {
+    icon: '\ud83c\udf99\ufe0f', role: 'Meeting Intelligence',
+    color: '#f59e0b', gradient: 'linear-gradient(135deg,#78350f,#d97706)',
+    glow: 'rgba(245,158,11,0.15)'
+  }
+};
+
+const ACTION_LABELS = {
+  waiting: 'Aguardando instrucoes',
+  typing: 'Escrevendo codigo',
+  reading: 'Lendo arquivos',
+  executing: 'Executando comando',
+  searching: 'Pesquisando na web',
+  delegating: 'Delegando tarefas',
+  processing: 'Processando dados',
+  updating: 'Atualizando sistema',
+  idle: 'Em standby',
+  offline: 'Offline',
+  command: 'Comando enviado'
+};
+
+const TOOL_ICONS = {
+  write: '\u270f\ufe0f', read: '\ud83d\udcc4', bash: '\ud83d\udcbb',
+  web: '\ud83c\udf10', task: '\ud83d\udce6', system: '\u2699\ufe0f',
+  process: '\u26a1', null: '\u23f8\ufe0f'
+};
+
+let agentState = {};
+let ws = null;
+let wsRetries = 0;
+let eventCount = 0;
+let msgCount = 0;
+let selectedTarget = 'claude';
+let startTime = Date.now();
+let feedItems = [];
+let soundEnabled = false;
+let audioCtx = null;
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  createParticles();
+  fetchStatus();
+  connectWS();
+  buildTargetButtons();
+  setInterval(updateUptime, 1000);
+  setInterval(fetchStatus, 5000);
+
+  document.getElementById('cmdInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendCommand(); }
+  });
+  document.getElementById('modalCmdInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendModalCmd(); }
+  });
+
+  addFeedItem('system', {action:'Sistema iniciado', lastLine:'Virtual Office conectado', tool:null});
+});
+
+function createParticles() {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random()*100+'%';
+    p.style.top = Math.random()*100+'%';
+    p.style.animationDelay = Math.random()*4+'s';
+    p.style.animationDuration = (3+Math.random()*4)+'s';
+    c.appendChild(p);
+  }
+}
+
+// Sound
+function playBeep(freq=600, dur=80) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur/1000);
+    osc.start(); osc.stop(audioCtx.currentTime+dur/1000);
+  } catch(e){}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundIcon').innerHTML = soundEnabled ? '&#128266;' : '&#128264;';
+  if (soundEnabled) playBeep(800,100);
+  showToast(soundEnabled ? '&#128266; Som ativado' : '&#128264; Som desativado');
+}
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(proto + '//' + location.host);
+  ws.onopen = () => {
+    document.getElementById('wsIndicator').classList.add('connected');
+    document.getElementById('statWs').textContent = 'ON';
+    wsRetries = 0;
+    showToast('&#9989; Conectado em tempo real','green');
+    playBeep(800,120);
+  };
+  ws.onmessage = (e) => {
+    try {
+      const data = JSON.parse(e.data);
+      if (data.type === 'agent_update') {
+        handleAgentUpdate(data);
+      }
+    } catch(err) {}
+  };
+  ws.onclose = () => {
+    document.getElementById('wsIndicator').classList.remove('connected');
+    document.getElementById('statWs').textContent = 'OFF';
+    wsRetries++;
+    const delay = Math.min(wsRetries * 2000, 10000);
+    setTimeout(connectWS, delay);
+  };
+  ws.onerror = () => ws.close();
+}
+
+async function fetchStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    Object.entries(data).forEach(([session, state]) => {
+      agentState[session] = state;
+    });
+    renderAgents();
+    updateStats();
+  } catch(e) {}
+}
+
+function handleAgentUpdate(data) {
+  const { session, ...state } = data;
+  delete state.type;
+  const prev = agentState[session] || {};
+  agentState[session] = state;
+  eventCount++;
+
+  // Changed state -> feed + sound
+  if (prev.status !== state.status || prev.action !== state.action) {
+    addFeedItem(session, state);
+    if (state.status === 'working') playBeep(700,60);
+    else if (state.status === 'idle') playBeep(400,100);
+  }
+
+  renderAgents();
+  updateStats();
+}
+
+function renderAgents() {
+  const grid = document.getElementById('agentsGrid');
+  const sessions = Object.keys(AGENT_META);
+  let html = '';
+
+  sessions.forEach(session => {
+    const state = agentState[session] || {status:'offline',action:'offline',lastLine:'',tool:null,output:[]};
+    const meta = AGENT_META[session];
+    const isWorking = state.status === 'working' || state.status === 'busy';
+    const cardClass = isWorking ? 'working' : '';
+
+    html += `
+      <div class="agent-card ${cardClass}" id="card-${session}"
+           style="--agent-color:${meta.color};--agent-glow:${meta.glow};--agent-gradient:${meta.gradient}"
+           onclick="openAgentModal('${session}')">
+        <div class="agent-header">
+          <div class="agent-avatar" style="background:${meta.gradient}">
+            ${meta.icon}
+            <div class="ring"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-name">${session}</div>
+            <div class="agent-role">${meta.role}</div>
+          </div>
+          <span class="agent-badge ${state.status}">${state.status}</span>
+        </div>
+        <div class="agent-activity">
+          <div class="activity-label">Atividade Atual</div>
+          <div class="activity-action">
+            <span class="dot"></span>
+            ${TOOL_ICONS[state.tool] || '\u23f8\ufe0f'} ${ACTION_LABELS[state.action] || state.action}
+          </div>
+          <div class="activity-detail" title="${escHtml(state.lastLine || '')}">${escHtml(state.lastLine || 'Sem atividade recente')}</div>
+        </div>
+        ${state.tool ? `<div class="agent-tool">${TOOL_ICONS[state.tool]} ${state.tool}</div>` : ''}
+        <div class="agent-actions">
+          <button class="agent-action-btn" onclick="event.stopPropagation();quickSend('${session}','/status')">&#128994; Status</button>
+          <button class="agent-action-btn" onclick="event.stopPropagation();openAgentModal('${session}')">&#128187; Terminal</button>
+          <button class="agent-action-btn" onclick="event.stopPropagation();quickSend('${session}','/tasks')">&#128203; Tarefas</button>
+        </div>
+      </div>`;
+  });
+
+  grid.innerHTML = html;
+  drawNetwork();
+}
+
+function buildTargetButtons() {
+  const wrap = document.getElementById('cmdTargets');
+  let html = '';
+  Object.keys(AGENT_META).forEach(s => {
+    const active = s === selectedTarget ? 'active' : '';
+    html += `<button class="cmd-target-btn ${active}" onclick="selectTarget('${s}')">${AGENT_META[s].icon} ${s}</button>`;
+  });
+  wrap.innerHTML = html;
+}
+
+function selectTarget(t) {
+  selectedTarget = t;
+  buildTargetButtons();
+  document.getElementById('cmdInput').placeholder = `Comando para ${t}...`;
+  document.getElementById('cmdInput').focus();
+}
+
+async function sendCommand() {
+  const input = document.getElementById('cmdInput');
+  const cmd = input.value.trim();
+  if (!cmd) return;
+
+  const btn = document.getElementById('cmdSend');
+  btn.textContent = 'Enviando...';
+  btn.style.opacity = '0.7';
+
+  try {
+    const res = await fetch('/api/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({session: selectedTarget, command: cmd})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast(`&#9989; Enviado para ${selectedTarget}`, AGENT_META[selectedTarget].color);
+      playBeep(900,80);
+      msgCount++;
+      input.value = '';
+      addFeedItem(selectedTarget, {action:'command', lastLine:cmd, tool:null}, true);
+    } else {
+      showToast(`&#10060; Erro: ${data.error}`, '#ef4444');
+    }
+  } catch(e) {
+    showToast('&#10060; Falha na conexao', '#ef4444');
+  }
+
+  btn.innerHTML = 'Enviar Comando &#10148;';
+  btn.style.opacity = '1';
+}
+
+async function quickSend(session, cmd) {
+  try {
+    await fetch('/api/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({session, command: cmd})
+    });
+    showToast(`&#9989; ${cmd} &rarr; ${session}`, AGENT_META[session].color);
+    playBeep(600,60);
+    msgCount++;
+    addFeedItem(session, {action:'command', lastLine:cmd, tool:null}, true);
+  } catch(e) {
+    showToast('&#10060; Erro ao enviar', '#ef4444');
+  }
+}
+
+function usePreset(cmd) {
+  document.getElementById('cmdInput').value = cmd;
+  document.getElementById('cmdInput').focus();
+}
+
+function quickAction(target, type) {
+  const cmds = {
+    status: '/status',
+    scan: 'Use the research-analyst, trend-analyst and competitive-analyst agents to run a full intelligence scan on Anthropic/Claude ecosystem today. Save results to /root/MeuCerebro-Obsidian/Daily Notes/' + new Date().toISOString().split('T')[0] + '-NEXUS.md',
+    report: 'Use the search-specialist, market-researcher and data-researcher agents to monitor Claude models, pricing, API changes and new features. Save report to /root/MeuCerebro-Obsidian/Intel/' + new Date().toISOString().split('T')[0] + '-intel.md',
+    tasks: '/tasks'
+  };
+  if (target === 'all') {
+    Object.keys(AGENT_META).forEach(s => quickSend(s, cmds[type]));
+    showToast('&#128225; Comando enviado para todos os agentes');
+  } else {
+    quickSend(target, cmds[type]);
+  }
+}
+
+function openAgentModal(session) {
+  const state = agentState[session] || {};
+  const meta = AGENT_META[session];
+  const modal = document.getElementById('agentModal');
+  document.getElementById('modalTitle').innerHTML =
+    `${meta.icon} ${session} <span style="color:var(--text-muted);font-size:14px;font-weight:400">&mdash; ${meta.role}</span>`;
+
+  let info = `
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <div class="agent-badge ${state.status}" style="font-size:13px;padding:6px 14px;">${state.status || 'offline'}</div>
+      ${state.tool ? `<div class="agent-tool" style="font-size:12px;padding:5px 12px;">${TOOL_ICONS[state.tool]||''} ${state.tool}</div>` : ''}
+      <div class="agent-tool" style="font-size:12px;padding:5px 12px;">&#9201; ${ACTION_LABELS[state.action] || state.action || 'idle'}</div>
+    </div>`;
+  document.getElementById('modalContent').innerHTML = info;
+
+  const lines = (state.output || []).map(l =>
+    `<div class="terminal-line">${escHtml(l)}</div>`
+  ).join('');
+  document.getElementById('modalTerminal').innerHTML = lines ||
+    '<div class="terminal-line" style="color:var(--text-muted);">Sem output recente &mdash; o agente pode estar aguardando.</div>';
+
+  document.getElementById('modalCmdInput').dataset.session = session;
+  document.getElementById('modalCmdInput').placeholder = `Comando para ${session}...`;
+  modal.classList.add('active');
+  playBeep(500,50);
+}
+
+function closeModal() {
+  document.getElementById('agentModal').classList.remove('active');
+}
+
+async function sendModalCmd() {
+  const input = document.getElementById('modalCmdInput');
+  const session = input.dataset.session;
+  const cmd = input.value.trim();
+  if (!cmd || !session) return;
+  try {
+    await fetch('/api/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({session, command: cmd})
+    });
+    showToast(`&#9989; Enviado para ${session}`, AGENT_META[session]?.color);
+    playBeep(900,80);
+    msgCount++;
+    input.value = '';
+    addFeedItem(session, {action:'command', lastLine:cmd, tool:null}, true);
+  } catch(e) {
+    showToast('&#10060; Falha ao enviar', '#ef4444');
+  }
+}
+
+function addFeedItem(session, state, isCmd=false) {
+  const meta = AGENT_META[session] || {icon:'\u26a1',color:'#888'};
+  const time = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const icon = isCmd ? '\u27a1\ufe0f' : (TOOL_ICONS[state.tool] || meta.icon || '\u26a1');
+  const text = isCmd ? state.lastLine : (ACTION_LABELS[state.action] || state.action);
+
+  feedItems.unshift({session, icon, text, time, color: meta.color || '#888'});
+  if (feedItems.length > 80) feedItems = feedItems.slice(0,80);
+
+  const feed = document.getElementById('feedScroll');
+  let html = '';
+  feedItems.forEach(item => {
+    html += `
+      <div class="feed-item" style="--item-color:${item.color}">
+        <div class="fi-icon">${item.icon}</div>
+        <div class="fi-content">
+          <div class="fi-agent" style="color:${item.color}">${item.session}</div>
+          <div class="fi-text">${escHtml(item.text)}</div>
+        </div>
+        <div class="fi-time">${item.time}</div>
+      </div>`;
+  });
+  feed.innerHTML = html;
+}
+
+function updateStats() {
+  const active = Object.values(agentState).filter(s => s.status === 'working' || s.status === 'busy').length;
+  document.getElementById('activeCount').textContent = active;
+  document.getElementById('taskCount').textContent = Object.values(agentState).filter(s=>s.tool).length;
+  document.getElementById('statSessions').textContent = Object.keys(agentState).length;
+  document.getElementById('statEvents').textContent = eventCount;
+  document.getElementById('statMsgs').textContent = msgCount;
+}
+
+function updateUptime() {
+  const diff = Math.floor((Date.now() - startTime) / 1000);
+  const h = String(Math.floor(diff/3600)).padStart(2,'0');
+  const m = String(Math.floor((diff%3600)/60)).padStart(2,'0');
+  const s = String(diff%60).padStart(2,'0');
+  document.getElementById('uptime').textContent = (h !== '00' ? h+':' : '') + m+':'+s;
+}
+
+function showToast(msg, color='var(--accent-blue)') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.borderColor = color;
+  t.innerHTML = msg;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 4000);
+}
+
+function refreshAll() {
+  fetchStatus();
+  showToast('&#128260; Dados atualizados');
+  playBeep(600,100);
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ========== NETWORK CANVAS ==========
+let networkAnimId = null;
+function drawNetwork() {
+  if (networkAnimId) cancelAnimationFrame(networkAnimId);
+
+  const canvas = document.getElementById('networkCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width - 40;
+  canvas.height = 280;
+
+  function frame() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const sessions = Object.keys(AGENT_META);
+    const cx = canvas.width/2, cy = canvas.height/2;
+    const radius = Math.min(cx,cy) - 50;
+    const positions = {};
+    const time = Date.now() / 1000;
+
+    sessions.forEach((s,i) => {
+      const angle = (i / sessions.length) * Math.PI * 2 - Math.PI/2;
+      positions[s] = {
+        x: cx + Math.cos(angle) * radius,
+        y: cy + Math.sin(angle) * radius
+      };
+    });
+
+    // Connection lines
+    sessions.forEach((s1,i) => {
+      sessions.forEach((s2,j) => {
+        if (j <= i) return;
+        const p1 = positions[s1], p2 = positions[s2];
+        const s1a = agentState[s1]?.status === 'working' || agentState[s1]?.status === 'busy';
+        const s2a = agentState[s2]?.status === 'working' || agentState[s2]?.status === 'busy';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        if (s1a && s2a) {
+          ctx.strokeStyle = 'rgba(74,158,255,0.25)';
+          ctx.lineWidth = 2;
+        } else if (s1a || s2a) {
+          ctx.strokeStyle = 'rgba(74,158,255,0.12)';
+          ctx.lineWidth = 1.5;
+        } else {
+          ctx.strokeStyle = 'rgba(42,42,69,0.4)';
+          ctx.lineWidth = 1;
+        }
+        ctx.stroke();
+
+        // Animated data packets between active agents
+        if (s1a && s2a) {
+          for (let k = 0; k < 2; k++) {
+            const t = ((time * 1.5 + i*0.7 + j*1.3 + k*0.5) % 2) / 2;
+            const px = p1.x + (p2.x - p1.x) * t;
+            const py = p1.y + (p2.y - p1.y) * t;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.5, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(0,212,255,0.9)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(px, py, 7, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(0,212,255,0.15)';
+            ctx.fill();
+          }
+        }
+      });
+    });
+
+    // Hub connections (dashed)
+    ctx.setLineDash([3,5]);
+    sessions.forEach(s => {
+      const p = positions[s];
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = 'rgba(42,42,69,0.25)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Center hub
+    const hubGlow = ctx.createRadialGradient(cx,cy,0,cx,cy,20);
+    hubGlow.addColorStop(0, 'rgba(74,158,255,0.15)');
+    hubGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = hubGlow;
+    ctx.beginPath(); ctx.arc(cx,cy,20,0,Math.PI*2); ctx.fill();
+
+    ctx.beginPath(); ctx.arc(cx,cy,12,0,Math.PI*2);
+    ctx.fillStyle = '#12121c';
+    ctx.fill();
+    ctx.strokeStyle = '#3a3a6a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = '12px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#8888aa';
+    ctx.fillText('\ud83d\udd17', cx, cy);
+
+    // Draw agent nodes
+    sessions.forEach(s => {
+      const p = positions[s];
+      const meta = AGENT_META[s];
+      const state = agentState[s] || {};
+      const isActive = state.status === 'working' || state.status === 'busy';
+
+      // Outer glow for active
+      if (isActive) {
+        const pulse = Math.sin(time * 3) * 0.3 + 0.7;
+        const grd = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,35);
+        grd.addColorStop(0, meta.color + Math.round(pulse*60).toString(16).padStart(2,'0'));
+        grd.addColorStop(1, 'transparent');
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.arc(p.x,p.y,35,0,Math.PI*2); ctx.fill();
+      }
+
+      // Node circle
+      ctx.beginPath(); ctx.arc(p.x, p.y, 22, 0, Math.PI*2);
+      ctx.fillStyle = isActive ? meta.color + '25' : '#1a1a2e';
+      ctx.fill();
+      ctx.strokeStyle = isActive ? meta.color : '#2a2a45';
+      ctx.lineWidth = isActive ? 2.5 : 1.5;
+      ctx.stroke();
+
+      // Icon
+      ctx.font = '18px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.icon, p.x, p.y);
+
+      // Label
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = isActive ? '#e8e8f0' : '#555570';
+      ctx.fillText(s, p.x, p.y + 34);
+
+      // Status dot
+      ctx.beginPath(); ctx.arc(p.x+16, p.y-16, 4, 0, Math.PI*2);
+      ctx.fillStyle = isActive ? '#10b981' : '#555570';
+      ctx.fill();
+      if (isActive) {
+        ctx.beginPath(); ctx.arc(p.x+16, p.y-16, 7, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(16,185,129,0.25)';
+        ctx.fill();
+      }
+    });
+
+    networkAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.ctrlKey && e.key >= '1' && e.key <= '5') {
+    e.preventDefault();
+    const sessions = Object.keys(AGENT_META);
+    const idx = parseInt(e.key) - 1;
+    if (sessions[idx]) openAgentModal(sessions[idx]);
+  }
+  // Ctrl+Enter to send
+  if (e.ctrlKey && e.key === 'Enter') {
+    const modal = document.getElementById('agentModal');
+    if (modal.classList.contains('active')) sendModalCmd();
+    else sendCommand();
+  }
+});
+
+// Click outside modal to close
+document.getElementById('agentModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// Resize handler
+window.addEventListener('resize', () => drawNetwork());
+</script>
+</body>
+</html>

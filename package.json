@@ -1,0 +1,14 @@
+{
+  "name": "virtual-office-ai",
+  "version": "1.0.0",
+  "description": "Virtual AI Office — Claude Code agents with pixel art dashboard and real-time monitoring",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "ws": "^8.14.0"
+  }
+}
