@@ -61,6 +61,11 @@ function seed() {
     redes: insAssunto.run(disc.informatica, 'Redes e internet').lastInsertRowid,
     forcasSeguranca: insAssunto.run(disc.legInstitucional, 'Forças de segurança na CF/88 (art. 144)').lastInsertRowid,
     estatutoPM: insAssunto.run(disc.legInstitucional, 'Estatuto dos Policiais Militares do MA (Lei nº 6.513/1995)').lastInsertRowid,
+    hierarquia: insAssunto.run(disc.legInstitucional, 'Estatuto: hierarquia, postos e graduações').lastInsertRowid,
+    eticaPM: insAssunto.run(disc.legInstitucional, 'Estatuto: ética, vedações e compromisso').lastInsertRowid,
+    justicaMilitar: insAssunto.run(disc.legInstitucional, 'Estatuto: Justiça Militar, conselhos e disciplina').lastInsertRowid,
+    direitosPM: insAssunto.run(disc.legInstitucional, 'Estatuto: direitos e prerrogativas do militar').lastInsertRowid,
+    inatividade: insAssunto.run(disc.legInstitucional, 'Estatuto: agregação, reserva e reforma').lastInsertRowid,
     poderes: insAssunto.run(disc.constitucional, 'Poderes da União').lastInsertRowid,
     segurancaPublica: insAssunto.run(disc.constitucional, 'Segurança pública (art. 144)').lastInsertRowid,
     direitosFundamentais: insAssunto.run(disc.constitucional, 'Direitos e garantias fundamentais').lastInsertRowid,
@@ -374,6 +379,118 @@ function seed() {
       enunciado: 'Julgue o item a seguir.\n\nA Emenda Constitucional nº 104/2019 criou as polícias penais federal, estaduais e distrital, às quais cabe a segurança dos estabelecimentos penais.',
       disciplina: disc.legEspecial, assunto: assunto.policiaPenal, gabarito: 'C', editais: CIVIS,
       comentario: 'A EC nº 104/2019 incluiu as polícias penais no art. 144 da CF/88, atribuindo-lhes a segurança dos estabelecimentos penais — fundamento da carreira de Inspetor de Polícia Penal do MA. Item CERTO.',
+    },
+
+    // ---------- Estatuto dos PMs do MA — Lei nº 6.513/1995 (PMMA/CBMMA) ----------
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nA hierarquia e a disciplina são as bases institucionais da Polícia Militar.',
+      disciplina: disc.legInstitucional, assunto: assunto.hierarquia, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a literalidade do art. 17 do Estatuto (Lei nº 6.513/1995): hierarquia e disciplina são as bases institucionais da PMMA, fundadas na autoridade e na obediência. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nPosto é o grau hierárquico do oficial, conferido por ato do Comandante-Geral da Polícia Militar.',
+      disciplina: disc.legInstitucional, assunto: assunto.hierarquia, gabarito: 'E', editais: MILITARES,
+      comentario: 'O POSTO (grau do oficial) é conferido por DECRETO DO GOVERNADOR e confirmado em Carta Patente (art. 19, § 1º). O que o Comandante-Geral confere por ato é a GRADUAÇÃO, grau hierárquico da praça (art. 19, § 2º). Item ERRADO — inversão clássica cobrada pelo Cebraspe.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nOs Aspirantes-a-Oficial e os Cadetes são denominados praças especiais.',
+      disciplina: disc.legInstitucional, assunto: assunto.hierarquia, gabarito: 'C', editais: MILITARES,
+      comentario: 'É o que dispõe o art. 19, § 3º, do Estatuto. Em prova de 2018, o Cebraspe considerou CERTO que os aspirantes-a-oficial são praças especiais com precedência sobre as demais praças. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO Capitão integra o círculo de oficiais superiores da Polícia Militar.',
+      disciplina: disc.legInstitucional, assunto: assunto.hierarquia, gabarito: 'E', editais: MILITARES,
+      comentario: 'O Capitão compõe, sozinho, o círculo de oficiais INTERMEDIÁRIOS. O círculo de oficiais superiores reúne Coronel, Tenente-Coronel e Major; o de subalternos, Primeiro e Segundo-Tenentes. Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nÉ vedado ao policial-militar da ativa comerciar ou tomar parte na administração de sociedade, sendo-lhe permitido, contudo, figurar como acionista ou quotista de sociedade anônima ou por quotas de responsabilidade limitada.',
+      disciplina: disc.legInstitucional, assunto: assunto.eticaPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a regra do art. 41 do Estatuto: vedação de comerciar ou administrar sociedade, com exceção expressa para a condição de acionista ou quotista. O policial da ativa também pode gerir diretamente os próprios bens (art. 41, § 2º). Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO Comandante-Geral da Polícia Militar deverá determinar, de ofício e em relação a todos os policiais-militares da ativa, a apresentação de informações sobre a origem e a natureza de seus bens.',
+      disciplina: disc.legInstitucional, assunto: assunto.eticaPM, gabarito: 'E', editais: MILITARES,
+      comentario: 'O art. 42 diz que o Comandante-Geral PODERÁ (faculdade, não dever) determinar que informem sobre a origem e a natureza dos bens, e apenas quando houver razões que recomendem a medida. O Cebraspe cobrou exatamente essa pegadinha em 2018 (gabarito ERRADO). Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nApós ingressar na Polícia Militar, o cidadão prestará compromisso de honra, em ato de caráter solene e na presença da tropa, firmando a aceitação consciente das obrigações e dos deveres policiais-militares.',
+      disciplina: disc.legInstitucional, assunto: assunto.eticaPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'Combinação dos arts. 44 e 45 do Estatuto: compromisso de honra, caráter solene, prestado na presença da tropa. Item já cobrado como CERTO pelo Cebraspe em 2018. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nOs cabos e soldados são essencialmente os elementos de execução das atividades policiais-militares.',
+      disciplina: disc.legInstitucional, assunto: assunto.eticaPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a literalidade do art. 52: cabos e soldados são essencialmente elementos de execução, devendo pautar-se pelo conhecimento das normas necessárias aos serviços e missões. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nEnquanto o Estado do Maranhão não dispuser de Tribunal Militar, compete à Auditoria da Justiça Militar Estadual processar e julgar os militares estaduais nos crimes militares, cabendo ao Tribunal de Justiça o julgamento em segunda instância.',
+      disciplina: disc.legInstitucional, assunto: assunto.justicaMilitar, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a regra do art. 58 do Estatuto. Aplicam-se subsidiariamente o Código Penal Militar e o Código de Processo Penal Militar. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nAs penas disciplinares de detenção ou prisão poderão ultrapassar trinta dias, desde que autorizadas pelo Comandante-Geral da Polícia Militar.',
+      disciplina: disc.legInstitucional, assunto: assunto.justicaMilitar, gabarito: 'E', editais: MILITARES,
+      comentario: 'O art. 59, § 1º, é taxativo: as penas disciplinares de detenção ou prisão NÃO PODEM ultrapassar trinta dias, sem exceção. Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO oficial presumivelmente incapaz de permanecer como policial-militar da ativa será submetido a Conselho de Disciplina.',
+      disciplina: disc.legInstitucional, assunto: assunto.justicaMilitar, gabarito: 'E', editais: MILITARES,
+      comentario: 'O OFICIAL é submetido a CONSELHO DE JUSTIFICAÇÃO (art. 60), julgado pelo Tribunal de Justiça. O Conselho de Disciplina (art. 61) destina-se ao Aspirante-a-Oficial e às praças com estabilidade. Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nAs praças da reserva remunerada também podem ser submetidas a Conselho de Disciplina.',
+      disciplina: disc.legInstitucional, assunto: assunto.justicaMilitar, gabarito: 'C', editais: MILITARES,
+      comentario: 'O art. 61, § 3º, admite expressamente a aplicação do Conselho de Disciplina às praças da reserva remunerada e reformadas. Item cobrado como CERTO pelo Cebraspe em 2018. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nAs praças da Polícia Militar adquirem estabilidade com três anos de efetivo exercício.',
+      disciplina: disc.legInstitucional, assunto: assunto.direitosPM, gabarito: 'E', editais: MILITARES,
+      comentario: 'Nos termos do art. 62, III, "a", do Estatuto (redação da Lei nº 9.131/2010), a estabilidade das praças exige 5 (cinco) anos de efetivo exercício. Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO pedido de reconsideração, a queixa e a representação podem ser apresentados coletivamente, desde que os interessados integrem a mesma unidade.',
+      disciplina: disc.legInstitucional, assunto: assunto.direitosPM, gabarito: 'E', editais: MILITARES,
+      comentario: 'O art. 63, § 2º, veda expressamente a apresentação coletiva: o pedido de reconsideração, a queixa e a representação NÃO PODEM ser feitos coletivamente. Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nTodos os policiais-militares são alistáveis como eleitores, e o militar que pretender candidatar-se a cargo eletivo contando menos de dez anos de serviço deverá afastar-se da atividade.',
+      disciplina: disc.legInstitucional, assunto: assunto.direitosPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a regra do art. 64 do Estatuto (na linha do art. 14, § 8º, da CF/88): com menos de 10 anos, afastamento da atividade; com mais de 10 anos, agregação e, se eleito, passagem à inatividade na diplomação. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO militar gozará, por ano, trinta dias consecutivos de férias remuneradas, direito que somente será adquirido após os doze primeiros meses de efetivo exercício.',
+      disciplina: disc.legInstitucional, assunto: assunto.direitosPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a combinação do art. 80, caput e § 1º: 30 dias consecutivos por ano, adquiridos somente após os 12 primeiros meses de efetivo exercício, com adicional de 1/3 da remuneração. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO policial-militar só poderá ser preso por autoridade policial em caso de flagrante delito, devendo, após a lavratura do flagrante, ser imediatamente apresentado à autoridade militar mais próxima.',
+      disciplina: disc.legInstitucional, assunto: assunto.direitosPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a garantia do art. 100, caput e § 1º, do Estatuto: prisão por autoridade policial apenas em flagrante, com detenção na delegacia só pelo tempo da lavratura e imediata apresentação à autoridade militar. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nOs servidores militares da ativa são dispensados do corpo de jurados na justiça comum e do serviço da Justiça Eleitoral.',
+      disciplina: disc.legInstitucional, assunto: assunto.direitosPM, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a literalidade do art. 101 do Estatuto. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nAgregação é a situação na qual o policial-militar da ativa deixa de ocupar vaga na escala hierárquica do seu quadro, nela permanecendo sem número, sendo vedada a sua promoção enquanto durar a agregação.',
+      disciplina: disc.legInstitucional, assunto: assunto.inatividade, gabarito: 'C', editais: MILITARES,
+      comentario: 'Combinação do art. 106, caput, com o § 8º: o agregado permanece sem número na escala hierárquica e NÃO PODE ser promovido enquanto durar a agregação. Item cobrado como CERTO pelo Cebraspe em 2018. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nConsidera-se desaparecido o militar que, por mais de vinte e quatro horas consecutivas, deixar de comparecer à sua Organização Policial-Militar sem comunicar motivo de impedimento.',
+      disciplina: disc.legInstitucional, assunto: assunto.inatividade, gabarito: 'E', editais: MILITARES,
+      comentario: 'A situação descrita é a de AUSENTE (art. 111). DESAPARECIDO é o militar da ativa que, no desempenho de serviço, em viagens, operações ou calamidade pública, tiver paradeiro ignorado por mais de 8 dias consecutivos (art. 113). Item ERRADO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nA transferência para a reserva remunerada, a pedido e com remuneração integral, exige o tempo mínimo de trinta e cinco anos de serviço, dos quais, no mínimo, trinta anos de exercício de atividade de natureza militar.',
+      disciplina: disc.legInstitucional, assunto: assunto.inatividade, gabarito: 'C', editais: MILITARES,
+      comentario: 'É a regra do art. 119, I, do Estatuto, com a redação dada pela LC nº 224/2020: 35 anos de serviço, sendo no mínimo 30 de atividade de natureza militar, para proventos integrais. Item CERTO.',
+    },
+    {
+      enunciado: 'Com base no Estatuto dos Policiais Militares do Maranhão (Lei nº 6.513/1995), julgue o item.\n\nO Coronel da Polícia Militar será compulsoriamente transferido para a reserva remunerada ao atingir a idade-limite de sessenta e sete anos.',
+      disciplina: disc.legInstitucional, assunto: assunto.inatividade, gabarito: 'C', editais: MILITARES,
+      comentario: 'Nos termos do art. 120, I, "a", do Estatuto (redação da LC nº 224/2020 e da Lei nº 11.295/2020), a idade-limite do Coronel é 67 anos; para os demais postos e para as praças, 65 anos. Item CERTO.',
     },
   ];
 
