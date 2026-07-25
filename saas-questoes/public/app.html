@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha área — QuestõesPro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-inner">
+      <a class="logo" href="/">Questões<span>Pro</span></a>
+      <nav class="nav">
+        <a href="#questoes" data-aba="questoes" class="ativo">Questões</a>
+        <a href="#editais" data-aba="editais">Editais</a>
+        <a href="#simulado" data-aba="simulado">Simulado</a>
+        <a href="#stats" data-aba="stats">Desempenho</a>
+        <a href="#planos" data-aba="planos">Planos</a>
+        <button class="link" id="btn-sair">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main container">
+    <div id="aviso-plano"></div>
+
+    <!-- ===== Questões ===== -->
+    <section id="view-questoes">
+      <div class="layout">
+        <aside class="cartao filtros">
+          <h3>Filtrar questões</h3>
+          <div class="campo"><label>Edital</label><select id="f-edital"><option value="">Todos</option></select></div>
+          <div class="campo"><label>Banca</label><select id="f-banca"><option value="">Todas</option></select></div>
+          <div class="campo"><label>Disciplina</label><select id="f-disciplina"><option value="">Todas</option></select></div>
+          <div class="campo"><label>Assunto</label><select id="f-assunto"><option value="">Todos</option></select></div>
+          <div class="campo"><label>Ano</label><select id="f-ano"><option value="">Todos</option></select></div>
+          <div class="campo"><label>Situação</label>
+            <select id="f-status">
+              <option value="ativa">Somente atualizadas</option>
+              <option value="todas">Todas (inclui desatualizadas)</option>
+            </select>
+          </div>
+          <div class="campo"><label>Palavra-chave</label><input id="f-busca" placeholder="ex.: crase, licitação..."></div>
+          <button class="btn btn-primario" id="btn-filtrar" style="width:100%">Aplicar filtros</button>
+        </aside>
+        <div>
+          <div id="lista-questoes"></div>
+          <div class="paginacao" id="paginacao"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Editais ===== -->
+    <section id="view-editais" class="oculto">
+      <h2 class="mb">Editais acompanhados</h2>
+      <div id="lista-editais" class="grade grade-3"></div>
+      <div id="detalhe-edital" class="mt"></div>
+    </section>
+
+    <!-- ===== Simulado ===== -->
+    <section id="view-simulado" class="oculto">
+      <h2 class="mb">Simulado</h2>
+      <div class="cartao mb" id="simulado-config">
+        <div class="linha-flex">
+          <div class="campo" style="flex:2; margin:0;">
+            <label>Edital</label>
+            <select id="s-edital"><option value="">Todas as questões</option></select>
+          </div>
+          <div class="campo" style="flex:1; margin:0;">
+            <label>Nº de questões</label>
+            <input id="s-qtd" type="number" min="1" max="120" value="10">
+          </div>
+          <button class="btn btn-verde" id="btn-gerar-simulado" style="align-self:flex-end;">Gerar simulado</button>
+        </div>
+      </div>
+      <div id="simulado-area"></div>
+    </section>
+
+    <!-- ===== Estatísticas ===== -->
+    <section id="view-stats" class="oculto">
+      <h2 class="mb">Meu desempenho</h2>
+      <div id="stats-area"></div>
+    </section>
+
+    <!-- ===== Planos ===== -->
+    <section id="view-planos" class="oculto">
+      <h2 class="mb">Planos</h2>
+      <div class="grade grade-3" id="planos-area"></div>
+    </section>
+  </main>
+
+  <!-- ===== Modal de login/cadastro ===== -->
+  <div class="modal-fundo oculto" id="modal-auth">
+    <div class="modal">
+      <div class="abas">
+        <button id="aba-login" class="ativa">Entrar</button>
+        <button id="aba-cadastro">Criar conta</button>
+      </div>
+      <div id="auth-msg"></div>
+      <form id="form-login">
+        <div class="campo"><label>E-mail</label><input type="email" id="login-email" required autocomplete="email"></div>
+        <div class="campo"><label>Senha</label><input type="password" id="login-senha" required autocomplete="current-password"></div>
+        <button class="btn btn-primario" style="width:100%">Entrar</button>
+        <p class="mt" style="font-size:.85rem; color:var(--texto-suave); text-align:center;">
+          Demonstração: <code>aluno@demo.com</code> / <code>demo123</code>
+        </p>
+      </form>
+      <form id="form-cadastro" class="oculto">
+        <div class="campo"><label>Nome</label><input id="cad-nome" required autocomplete="name"></div>
+        <div class="campo"><label>E-mail</label><input type="email" id="cad-email" required autocomplete="email"></div>
+        <div class="campo"><label>Senha (mín. 6 caracteres)</label><input type="password" id="cad-senha" required minlength="6" autocomplete="new-password"></div>
+        <button class="btn btn-verde" style="width:100%">Criar conta gratuita</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

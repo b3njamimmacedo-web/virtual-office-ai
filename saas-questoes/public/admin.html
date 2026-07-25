@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin — QuestõesPro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-inner">
+      <a class="logo" href="/">Questões<span>Pro</span> <small style="font-weight:600; color:var(--texto-suave);">admin</small></a>
+      <nav class="nav">
+        <a href="/app.html">Área do aluno</a>
+        <button class="link" id="btn-sair">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main container">
+    <div id="admin-login" class="oculto">
+      <div class="cartao" style="max-width:420px; margin:40px auto;">
+        <h2 class="mb">Acesso administrativo</h2>
+        <div id="admin-auth-msg"></div>
+        <form id="form-admin-login">
+          <div class="campo"><label>E-mail</label><input type="email" id="adm-email" required></div>
+          <div class="campo"><label>Senha</label><input type="password" id="adm-senha" required></div>
+          <button class="btn btn-primario" style="width:100%">Entrar</button>
+          <p class="mt" style="font-size:.85rem; color:var(--texto-suave); text-align:center;">
+            Demonstração: <code>admin@questoespro.com</code> / <code>admin123</code>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <div id="admin-painel" class="oculto">
+      <div class="abas">
+        <button data-aba="resumo" class="ativa">Resumo</button>
+        <button data-aba="questoes">Questões</button>
+        <button data-aba="nova">Nova questão</button>
+        <button data-aba="importar">Importar JSON</button>
+        <button data-aba="editais">Editais</button>
+      </div>
+
+      <section id="adm-resumo"></section>
+
+      <section id="adm-questoes" class="oculto">
+        <div id="adm-lista-questoes"></div>
+      </section>
+
+      <section id="adm-nova" class="oculto">
+        <div class="cartao" style="max-width:760px;">
+          <h3 class="mb">Cadastrar questão</h3>
+          <div id="nova-msg"></div>
+          <form id="form-nova-questao">
+            <div class="campo"><label>Enunciado</label><textarea id="nq-enunciado" rows="4" required></textarea></div>
+            <div class="linha-flex">
+              <div class="campo" style="flex:1;"><label>Tipo</label>
+                <select id="nq-tipo">
+                  <option value="multipla">Múltipla escolha</option>
+                  <option value="certo_errado">Certo / Errado</option>
+                </select>
+              </div>
+              <div class="campo" style="flex:1;"><label>Banca</label><select id="nq-banca" required></select></div>
+              <div class="campo" style="flex:1;"><label>Ano</label><input id="nq-ano" type="number" value="2026" required></div>
+            </div>
+            <div class="linha-flex">
+              <div class="campo" style="flex:1;"><label>Disciplina (nome)</label><input id="nq-disciplina" placeholder="ex.: Língua Portuguesa" required></div>
+              <div class="campo" style="flex:1;"><label>Assunto (nome)</label><input id="nq-assunto" placeholder="ex.: Crase"></div>
+            </div>
+            <div id="nq-alternativas">
+              <div class="campo"><label>Alternativas (uma por linha, formato "A) texto")</label>
+                <textarea id="nq-alts" rows="5" placeholder="A) primeira alternativa&#10;B) segunda alternativa&#10;C) ..."></textarea>
+              </div>
+            </div>
+            <div class="linha-flex">
+              <div class="campo" style="flex:1;"><label>Gabarito (letra, ou C/E)</label><input id="nq-gabarito" required maxlength="1"></div>
+              <div class="campo" style="flex:2;"><label>Vincular a editais (IDs separados por vírgula)</label><input id="nq-editais" placeholder="ex.: 1, 3"></div>
+            </div>
+            <div class="campo"><label>Comentário do professor</label><textarea id="nq-comentario" rows="3"></textarea></div>
+            <button class="btn btn-verde">Salvar questão</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="adm-importar" class="oculto">
+        <div class="cartao" style="max-width:760px;">
+          <h3 class="mb">Importação em massa (JSON)</h3>
+          <p style="color:var(--texto-suave); font-size:.9rem; margin-bottom:14px;">
+            Cole um JSON no formato <code>{ "questoes": [ ... ] }</code>. Campos por questão:
+            <code>enunciado</code>, <code>tipo</code> (multipla | certo_errado), <code>banca_sigla</code>,
+            <code>ano</code>, <code>disciplina</code>, <code>assunto</code>, <code>gabarito</code>,
+            <code>comentario</code>, <code>alternativas</code> ([{letra, texto}]) e <code>editais_ids</code>.
+          </p>
+          <div id="importar-msg"></div>
+          <div class="campo"><textarea id="importar-json" rows="12" placeholder='{ "questoes": [ { "enunciado": "...", "tipo": "certo_errado", "banca_sigla": "CEBRASPE", "ano": 2026, "disciplina": "Direito Constitucional", "gabarito": "C", "comentario": "..." } ] }'></textarea></div>
+          <button class="btn btn-verde" id="btn-importar">Importar questões</button>
+        </div>
+      </section>
+
+      <section id="adm-editais" class="oculto">
+        <div id="adm-lista-editais" class="mb"></div>
+        <div class="cartao" style="max-width:760px;">
+          <h3 class="mb">Cadastrar edital</h3>
+          <div id="edital-msg"></div>
+          <form id="form-novo-edital">
+            <div class="campo"><label>Título</label><input id="ne-titulo" required placeholder="ex.: Concurso XYZ — Analista"></div>
+            <div class="linha-flex">
+              <div class="campo" style="flex:1;"><label>Órgão</label><input id="ne-orgao" required></div>
+              <div class="campo" style="flex:1;"><label>Cargo</label><input id="ne-cargo" required></div>
+            </div>
+            <div class="linha-flex">
+              <div class="campo" style="flex:1;"><label>Banca</label><select id="ne-banca" required></select></div>
+              <div class="campo" style="flex:1;"><label>Ano</label><input id="ne-ano" type="number" value="2026" required></div>
+              <div class="campo" style="flex:1;"><label>Status</label>
+                <select id="ne-status">
+                  <option value="previsto">Previsto</option>
+                  <option value="publicado" selected>Publicado</option>
+                  <option value="encerrado">Encerrado</option>
+                </select>
+              </div>
+            </div>
+            <div class="campo"><label>URL do edital (opcional)</label><input id="ne-url" type="url" placeholder="https://..."></div>
+            <div class="campo"><label>Tópicos (um por linha, formato "Disciplina | Tópico")</label>
+              <textarea id="ne-topicos" rows="5" placeholder="Língua Portuguesa | Interpretação de textos&#10;Direito Constitucional | Direitos fundamentais"></textarea>
+            </div>
+            <button class="btn btn-verde">Salvar edital</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

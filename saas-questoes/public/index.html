@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuestõesPro — Questões atualizadas conforme o edital e a banca</title>
+  <meta name="description" content="Plataforma de questões de concursos públicos sempre atualizadas conforme o edital e o estilo da banca. Estude com gabarito comentado, edital verticalizado e simulados.">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-inner">
+      <div class="logo">Questões<span>Pro</span></div>
+      <nav class="nav">
+        <a href="#recursos">Recursos</a>
+        <a href="#planos">Planos</a>
+        <a href="/app.html" id="link-entrar" class="btn btn-contorno btn-mini">Entrar</a>
+        <a href="/app.html#cadastro" id="link-comecar" class="btn btn-primario btn-mini">Começar grátis</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <span class="selo">✔ Banco de questões revisado a cada edital</span>
+      <h1>Questões de concursos sempre atualizadas conforme o edital e a banca</h1>
+      <p>Pratique com questões organizadas por banca, disciplina e assunto — vinculadas ao edital verticalizado do seu concurso. Quando o edital muda, sinalizamos o que ficou desatualizado.</p>
+      <div class="acoes">
+        <a href="/app.html#cadastro" class="btn btn-primario">Criar conta gratuita</a>
+        <a href="#planos" class="btn btn-contorno">Ver planos</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="recursos">
+    <div class="container">
+      <h2>Feito para quem estuda de verdade</h2>
+      <p class="sub">Tudo o que você precisa para transformar resolução de questões em aprovação.</p>
+      <div class="grade grade-3">
+        <div class="cartao">
+          <div class="icone">📋</div>
+          <h3>Edital verticalizado</h3>
+          <p>Cada questão é vinculada aos tópicos do edital do seu concurso. Acompanhe seu desempenho tópico a tópico e saiba exatamente onde reforçar.</p>
+        </div>
+        <div class="cartao">
+          <div class="icone">🔄</div>
+          <h3>Atualização contínua</h3>
+          <p>Retificação no edital? Mudança de lei? Questões afetadas são marcadas como desatualizadas com o motivo, para você nunca estudar conteúdo errado.</p>
+        </div>
+        <div class="cartao">
+          <div class="icone">🎯</div>
+          <h3>No estilo da sua banca</h3>
+          <p>Certo/errado no padrão Cebraspe, múltipla escolha no padrão FGV, FCC e Vunesp. Treine do jeito que a prova vai cobrar.</p>
+        </div>
+        <div class="cartao">
+          <div class="icone">💬</div>
+          <h3>Gabarito comentado</h3>
+          <p>Comentários objetivos explicando o porquê de cada alternativa, escritos para fixar o conteúdo — não só conferir a resposta.</p>
+        </div>
+        <div class="cartao">
+          <div class="icone">📝</div>
+          <h3>Simulados por edital</h3>
+          <p>Gere simulados com questões do seu edital, responda no ritmo de prova e receba a correção completa ao final.</p>
+        </div>
+        <div class="cartao">
+          <div class="icone">📊</div>
+          <h3>Estatísticas de desempenho</h3>
+          <p>Percentual de acerto por disciplina, evolução diária e comparação com os demais candidatos em cada questão.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="planos" style="background: var(--branco);">
+    <div class="container">
+      <h2>Planos simples e transparentes</h2>
+      <p class="sub">Comece grátis. Faça upgrade quando quiser estudar sem limites.</p>
+      <div class="grade grade-3" id="lista-planos"></div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="container" style="text-align:center;">
+      <h2>Pronto para começar?</h2>
+      <p class="sub">Crie sua conta gratuita e resolva suas primeiras questões agora mesmo.</p>
+      <a href="/app.html#cadastro" class="btn btn-primario">Começar agora — é grátis</a>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <div class="container">
+      <p><strong>QuestõesPro</strong> — questões de concursos atualizadas conforme o edital e a banca.</p>
+      <p>Plataforma em desenvolvimento. Os dados exibidos no ambiente de demonstração são fictícios.</p>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script>
+    // Se já está logado, o botão vira "Minha área"
+    if (Sessao.token && Sessao.user) {
+      const entrar = document.getElementById('link-entrar');
+      entrar.textContent = 'Minha área';
+      document.getElementById('link-comecar').classList.add('oculto');
+    }
+
+    // Renderiza os planos a partir da API
+    api('/planos').then(({ planos }) => {
+      const alvo = document.getElementById('lista-planos');
+      alvo.innerHTML = planos.map(p => `
+        <div class="cartao plano ${p.id === 'premium_mensal' ? 'destaque' : ''}">
+          ${p.id === 'premium_mensal' ? '<span class="tag">Mais popular</span>' : ''}
+          <h3>${esc(p.nome)}</h3>
+          <div class="preco">${p.preco_centavos === 0 ? 'R$ 0' : reais(p.preco_centavos)}</div>
+          <div class="periodo">${p.preco_centavos === 0 ? esc(p.periodo) : 'por ' + esc(p.periodo)}</div>
+          <ul>${p.beneficios.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+          <a href="/app.html#cadastro" class="btn ${p.id === 'free' ? 'btn-suave' : 'btn-primario'}">
+            ${p.id === 'free' ? 'Começar grátis' : 'Assinar ' + esc(p.nome)}
+          </a>
+        </div>`).join('');
+    }).catch(() => {});
+  </script>
+</body>
+</html>

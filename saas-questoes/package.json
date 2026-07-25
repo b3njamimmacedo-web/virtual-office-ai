@@ -1,0 +1,14 @@
+{
+  "name": "questoespro",
+  "version": "0.1.0",
+  "description": "QuestõesPro — SaaS de questões de concursos atualizadas conforme o edital e a banca",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.19.0"
+  }
+}
